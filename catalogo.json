@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "juegos": [
     {
       "id": "pokeisaac",
@@ -164,6 +164,212 @@
         "max": 60,
         "aprox": true
       }
+    },
+    {
+      "id": "wizardsandguns",
+      "nombre": "WizardsAndGuns Survivor",
+      "desc": "Survivor de Wizard with a Gun: Torre, armería, Modo Sin Fin y la Reaper de MagicCraft como secreto.",
+      "repo": "moportor6-art/WizardsAndGuns-Survivor",
+      "rama": {
+        "tag": "build-1",
+        "manifiesto": "https://raw.githubusercontent.com/moportor6-art/WizardsAndGuns-Survivor/builds/actualizador/manifiesto.json",
+        "archivos": [
+          {
+            "nombre": "WizardsAndGuns-Survivor.apk",
+            "url": "https://raw.githubusercontent.com/moportor6-art/WizardsAndGuns-Survivor/builds/apk/WizardsAndGuns-Survivor-0.1.apk",
+            "tam": 46372736
+          }
+        ]
+      },
+      "android": {
+        "paquete": "com.moportor6.wizardsandgunssurvivor",
+        "apk": "\\.apk$",
+        "version": "codigo"
+      },
+      "windows": null
+    },
+    {
+      "id": "magiccraft",
+      "nombre": "MagicCraft Survivors",
+      "desc": "Survivor de Magicraft con editor de varitas, reliquias, mundos y el Gunmancer como secreto.",
+      "repo": "moportor6-art/MagicCraft-Survivors",
+      "rama": {
+        "tag": "build-3",
+        "manifiesto": "https://raw.githubusercontent.com/moportor6-art/MagicCraft-Survivors/builds/actualizador/manifiesto.json",
+        "archivos": [
+          {
+            "nombre": "MagicCraft-Survivors.apk",
+            "url": "https://raw.githubusercontent.com/moportor6-art/MagicCraft-Survivors/builds/apk/MagicCraft-Survivors-2.1.15.apk",
+            "tam": 80995993
+          },
+          {
+            "nombre": "MagicCraft-Survivors-PC.zip",
+            "url": "https://raw.githubusercontent.com/moportor6-art/MagicCraft-Survivors/builds/pc/MagicCraft-Survivors-PC.zip",
+            "tam": 30087887
+          },
+          {
+            "nombre": "MagicCraftSurvivors.pck",
+            "url": "https://raw.githubusercontent.com/moportor6-art/MagicCraft-Survivors/builds/pc/MagicCraftSurvivors.pck",
+            "tam": 60984768
+          }
+        ]
+      },
+      "android": {
+        "paquete": "com.moportor6.magiccraftsurvivors",
+        "apk": "\\.apk$",
+        "version": "codigo"
+      },
+      "windows": {
+        "tipo": "zip",
+        "zip": "^MagicCraft-Survivors-PC\\.zip$",
+        "exe": "MagicCraftSurvivors.exe",
+        "extras": [
+          "^MagicCraftSurvivors\\.pck$"
+        ]
+      }
+    },
+    {
+      "id": "animon",
+      "nombre": "Animon Survivor",
+      "desc": "Survivor de Animon (LumenTale): criaturas, ciudades y mapas de la región, con su propio actualizador.",
+      "repo": "moportor6-art/AnimonSurvivor",
+      "rama": {
+        "tag": "build-3",
+        "manifiesto": "https://raw.githubusercontent.com/moportor6-art/AnimonSurvivor/builds/actualizador/manifiesto.json",
+        "archivos": [
+          {
+            "nombre": "AnimonSurvivor.apk",
+            "url": "https://media.githubusercontent.com/media/moportor6-art/AnimonSurvivor/builds/0.12/AnimonSurvivor-0.12.apk",
+            "tam": 126114042
+          },
+          {
+            "nombre": "AnimonSurvivor-Windows.zip",
+            "url": "https://media.githubusercontent.com/media/moportor6-art/AnimonSurvivor/builds/0.12/AnimonSurvivor-0.12-windows.zip",
+            "tam": 130839155
+          }
+        ]
+      },
+      "android": {
+        "paquete": "com.moportor6.animonsurvivor",
+        "apk": "\\.apk$",
+        "version": "codigo"
+      },
+      "windows": {
+        "tipo": "zip",
+        "zip": "^AnimonSurvivor-Windows\\.zip$",
+        "exe": "AnimonSurvivor-0.12.exe"
+      }
+    },
+    {
+      "id": "warcraft",
+      "nombre": "Warcraft Survivor",
+      "desc": "Survivor con héroes de Warcraft III, mapas de campaña y la Oveja Rancia. Trae Ragnarok dentro.",
+      "repo": "moportor6-art/Warcraft-Survivor",
+      "android": {
+        "paquete": "com.moportor6.warcraft",
+        "apk": "\\.apk$",
+        "version": "codigo"
+      },
+      "windows": {
+        "tipo": "web",
+        "apk": "\\.apk$",
+        "dentro": "assets/www",
+        "raw": "app/src/main/assets/www",
+        "inicio": "index.html"
+      }
+    },
+    {
+      "id": "ragnarok",
+      "nombre": "Ragnarok Survivor",
+      "desc": "Survivor de Ragnarok Online con los sprites, mapas y música del cliente.",
+      "repo": "moportor6-art/Rawnarok-Survivor",
+      "android": {
+        "paquete": "com.moportor6.ragnarok",
+        "apk": "\\.apk$",
+        "version": "codigo"
+      },
+      "windows": {
+        "tipo": "web",
+        "apk": "\\.apk$",
+        "dentro": "assets/www",
+        "raw": "app/src/main/assets/www",
+        "inicio": "index.html"
+      }
+    },
+    {
+      "id": "brechas",
+      "nombre": "Brechas Survivor",
+      "desc": "Survivor medieval propio: brechas, jefes y sprites LPC.",
+      "repo": "moportor6-art/Brechas-Survivor",
+      "android": {
+        "paquete": "com.moportor6.brechas",
+        "apk": "\\.apk$",
+        "version": "codigo"
+      },
+      "windows": {
+        "tipo": "web",
+        "apk": "\\.apk$",
+        "dentro": "assets/www",
+        "raw": "app/src/main/assets/www",
+        "inicio": "index.html"
+      }
+    },
+    {
+      "id": "d2survivor",
+      "nombre": "D2 Resurrected Survivor",
+      "desc": "Survivor de Diablo II: clases, actos y botín, camino a la 1.0.",
+      "repo": "moportor6-art/D2-Resurrected-Survivor",
+      "android": {
+        "paquete": "com.moportor6.d2survivor",
+        "apk": "-android\\.apk$",
+        "version": "nombre"
+      },
+      "windows": {
+        "tipo": "exe",
+        "archivo": "-win\\.exe$"
+      }
+    },
+    {
+      "id": "sacred",
+      "nombre": "Sacred Survivor",
+      "desc": "Sacred Gold convertido en survivor, con modo historia clásico y cinemáticas.",
+      "repo": "moportor6-art/Sacred-Gold-Survivor",
+      "android": {
+        "paquete": "com.moportor6.sacredsurvivor",
+        "apk": "-android\\.apk$",
+        "version": "nombre"
+      },
+      "windows": {
+        "tipo": "exe",
+        "archivo": "-win\\.exe$"
+      }
+    },
+    {
+      "id": "l2survivors",
+      "nombre": "L2 Survivors High Five",
+      "desc": "Survivor de Lineage II (High Five).",
+      "repo": "moportor6-art/Lineage2-Survivors-High5",
+      "android": {
+        "paquete": "com.moportor6.l2survivors",
+        "apk": "\\.apk$",
+        "version": "nombre"
+      },
+      "windows": {
+        "tipo": "exe",
+        "archivo": "\\.exe$"
+      }
+    },
+    {
+      "id": "pokedex",
+      "nombre": "Pokédex Idle",
+      "desc": "Port offline de Pokédex Idle, sin cripto.",
+      "repo": "moportor6-art/Pok-dex-Port-NoCtypto-Mod",
+      "android": {
+        "paquete": "com.pokedexidle.offline",
+        "apk": "\\.apk$",
+        "version": "codigo"
+      },
+      "windows": null
     }
   ]
 }

@@ -93,7 +93,7 @@ public class AutoActualizador extends JobService {
             JSONObject rel;
             try { rel = new JSONObject(leer("https://api.github.com/repos/" + j.getString("repo") + "/releases/latest", true)); } catch (Exception e) { continue; }
             String tag = rel.optString("tag_name");
-            if (!esNueva(a.optString("version", "nombre"), tag, info)) continue;
+            if (!esNueva(a.optString("version", "nombre"), tag, info, a.optLong("base", 0))) continue;
             Pattern re = Pattern.compile(a.optString("apk", "\\.apk$"), Pattern.CASE_INSENSITIVE);
             JSONArray assets = rel.optJSONArray("assets");
             String url = null;
@@ -111,11 +111,11 @@ public class AutoActualizador extends JobService {
 
     /** ¿La etiqueta publicada es más nueva que lo instalado? (misma regla que ui/app.js) */
     @SuppressWarnings("deprecation")
-    static boolean esNueva(String modo, String tag, PackageInfo info) {
+    static boolean esNueva(String modo, String tag, PackageInfo info, long base) {
         long[] t = numeros(tag.replaceFirst("^[vV]", ""));
         if ("codigo".equals(modo)) {
             long code = Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
-            return t.length > 0 && t[t.length - 1] > code;
+            return t.length > 0 && t[t.length - 1] + base > code;
         }
         long[] v = numeros(info.versionName == null ? "" : info.versionName);
         for (int i = 0; i < Math.max(t.length, v.length); i++) {

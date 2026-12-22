@@ -159,12 +159,43 @@ async function versiones(repo, forzar) {
   const g = guardado(clave);
   if (!forzar && g && Date.now() - g.t < CACHE_MIN * 60e3) return g.rel;
   try {
-    const [ultima, lista] = await Promise.all([gh(repo + "/releases/latest"), gh(repo + "/releases?per_page=15").catch(() => [])]);
+    const [ultima0, lista] = await Promise.all([gh(repo + "/releases/latest").catch(() => null), gh(repo + "/releases?per_page=15").catch(() => [])]);
+    // Repos que solo publican una versión de prueba (Mu Survivor: «ultima»): se usa esa
+    const ultima = ultima0 || (lista || []).find((x) => !x.draft);
+    if (!ultima) throw new Error("sin versiones");
     const rel = limpiaRel(ultima);
     rel.historial = (lista || []).filter((x) => !x.draft && !x.prerelease)
       .map((x) => ({ tag: x.tag_name, fecha: x.published_at, notas: x.body || "" }));
     guardar(clave, { t: Date.now(), rel });
     sinRed = false;
+    return rel;
+  } catch (e) {
+    sinRed = true;
+    return g ? g.rel : null;
+  }
+}
+
+/**
+ * Juegos sin Releases que publican en una rama (WizardsAndGuns, MagicCraft, Animon): la versión sale del manifiesto
+ * de su actualizador y los archivos de la rama. La etiqueta termina en build-<versionCode de la APK base>, así que
+ * el launcher solo reinstala si cambia la APK base; lo demás lo pone al día el actualizador del propio juego.
+ */
+async function versionesRama(j, forzar) {
+  const clave = "rama1:" + j.id;
+  const g = guardado(clave);
+  if (!forzar && g && Date.now() - g.t < CACHE_MIN * 60e3) return g.rel;
+  const r = j.rama;
+  try {
+    const resp = await fetch(r.manifiesto + "?t=" + Date.now());
+    if (!resp.ok) throw new Error("manifiesto " + resp.status);
+    const m = await resp.json();
+    const tag = (m.version ? m.version + " · " : "") + r.tag;
+    const notas = m.notas || "";
+    const fechaM = m.fecha && m.fecha.length === 10 ? m.fecha + "T12:00:00" : m.fecha || "";
+    const rel = { tag, fecha: fechaM, notas,
+      assets: r.archivos.map((a) => ({ name: a.nombre, size: a.tam || 0, browser_download_url: a.url })),
+      historial: [{ tag, fecha: fechaM, notas }] };
+    guardar(clave, { t: Date.now(), rel });
     return rel;
   } catch (e) {
     sinRed = true;
@@ -183,8 +214,8 @@ function compara(x, y) {   // >0 si x es más nueva
 /** Cómo se compara una etiqueta publicada (v0.7, build-49…) con lo instalado. */
 function claveTag(j, tag) {
   if (Host.plataforma === "android" && j.android && j.android.version === "codigo") {
-    const n = numeros(tag);
-    return n.length ? [n[n.length - 1]] : [0];
+    const n = numeros(tag);   // base: lo que el versionCode suma al número de la etiqueta (DiabloSurvivor: 1000 + build)
+    return n.length ? [n[n.length - 1] + (j.android.base || 0)] : [0];
   }
   return numeros(String(tag).replace(/^v/i, ""));
 }
@@ -221,9 +252,12 @@ async function refrescar(forzar) {
   btn.classList.add("girando");
   try {
     catalogo = await cargarCatalogo();
-    const repos = [...new Set(catalogo.map((j) => j.repo))];
-    const res = await Promise.all(repos.map((r) => versiones(r, forzar)));
+    const repos = [...new Set(catalogo.filter((j) => !j.rama).map((j) => j.repo))];
+    const ramas = catalogo.filter((j) => j.rama);
+    const [res, resR] = await Promise.all([Promise.all(repos.map((r) => versiones(r, forzar))),
+      Promise.all(ramas.map((j) => versionesRama(j, forzar)))]);
     repos.forEach((r, i) => (releases[r] = res[i]));
+    ramas.forEach((j, i) => (releases[j.repo] = resR[i]));
     estado = await Host.estado(catalogo);
     if (Host.guardarCatalogo) Host.guardarCatalogo(catalogo);
     pintar();
@@ -247,7 +281,7 @@ function tamano(j, rel) {
     const st = estado[j.id];
     // Juego web ya instalado: solo baja lo que cambió (no se sabe cuánto hasta empezar)
     if (j.windows.tipo === "web" && st && st.instalado) return 0;
-    const a = buscarAsset(rel, j.windows.tipo === "zip" ? j.windows.zip : j.windows.apk);
+    const a = buscarAsset(rel, j.windows.tipo === "zip" ? j.windows.zip : j.windows.tipo === "exe" ? j.windows.archivo : j.windows.apk);
     return a ? a.size : 0;
   }
   const a = j.android && buscarAsset(rel, j.android.apk);

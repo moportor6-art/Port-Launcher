@@ -11,12 +11,24 @@ Un solo lugar para instalar y abrir los ports de moportor6, en **Android** y en 
 | One Piece Survivor | ✅ | ✅ |
 | PokéBonk Lite | ✅ | ✅ |
 | Pokémon Overlord | ✅ | ✅ |
+| WizardsAndGuns Survivor | ✅ | — |
+| MagicCraft Survivors | ✅ | ✅ |
+| Animon Survivor | ✅ | ✅ |
+| Warcraft Survivor | ✅ | ✅ |
+| Ragnarok Survivor | ✅ | ✅ |
+| Brechas Survivor | ✅ | ✅ |
+| D2 Resurrected Survivor | ✅ | ✅ |
+| Sacred Survivor | ✅ | ✅ |
+| L2 Survivors High Five | ✅ | ✅ |
+| Pokédex Idle | ✅ | — |
 
 ## Cómo funciona
 
 - **El catálogo** es `catalogo.json`. El launcher lo lee de este repo cada vez que se abre (y guarda una copia para
   cuando no hay internet), así que para añadir un juego nuevo basta con editarlo: no hace falta otra versión del launcher.
-- De cada juego mira la **última versión publicada** en su repo (Releases de GitHub).
+- De cada juego mira la **última versión publicada** en su repo (Releases de GitHub). Los que publican en una rama
+  en vez de Releases (WizardsAndGuns, MagicCraft, Animon) llevan `rama` en el catálogo: la versión sale del manifiesto
+  de su actualizador y la APK base de la rama; el launcher la instala y el juego se pone al día solo.
 - **Android:** baja la APK directamente al instalador de Android (sin ocupar espacio extra) y la instala; Android pide
   confirmar cada instalación y, la primera vez, permitir que el launcher instale apps. Después cada port se actualiza
   solo con su propio actualizador.
@@ -24,7 +36,10 @@ Un solo lugar para instalar y abrir los ports de moportor6, en **Android** y en 
   - Juegos web (PokéIsaac, PokéDive, DB Survivors, PokéSurvivor, One Piece Survivor): la primera vez baja la APK, que ya trae el juego
     completo, y saca de ella la carpeta del juego. En las siguientes versiones baja **solo los archivos que cambiaron**
     (con su huella SHA-256). Cada juego se abre en su ventana, con sus partidas aparte; F11 = pantalla completa.
-  - PokéBonk y Pokémon Overlord: baja su ZIP de Windows, lo descomprime y abre el `.exe`. PokéBonk se actualiza solo; Overlord, desde el launcher.
+  - Warcraft, Ragnarok y Brechas también son web; si un archivo viene en un `paquete-NN.zip` de la versión, lo saca de ahí.
+  - PokéBonk, Pokémon Overlord, MagicCraft y Animon: baja su ZIP de Windows, lo descomprime y abre el `.exe`
+    (MagicCraft baja además su `.pck`). PokéBonk, MagicCraft y Animon se actualizan solos; Overlord, desde el launcher.
+  - D2, Sacred y L2: baja su `.exe` portátil y lo abre; se actualiza desde el launcher.
   - Al desinstalar un juego web se borran sus archivos, pero no sus partidas.
 - Nada abre páginas de fuera: ni el launcher ni los juegos.
 - **Actualizaciones de los juegos:** cada tarjeta dice qué versión tienes y cuál es la nueva; «Novedades» enseña las
@@ -68,7 +83,11 @@ Un solo lugar para instalar y abrir los ports de moportor6, en **Android** y en 
   etiqueta (`build-49`, `v178`) es su versionCode.
 - `dentro`: carpeta del juego dentro de la APK; `raw`: la misma carpeta en el repo (para bajar solo lo que cambia,
   con el `contenido.json` de cada versión).
-- Para un juego con su propio `.exe`: `"windows": { "tipo": "zip", "zip": "…\\.zip$", "exe": "Juego.exe" }`.
+- Para un juego con su propio `.exe`: `"windows": { "tipo": "zip", "zip": "…\\.zip$", "exe": "Juego.exe" }`
+  (`"extras": ["…\\.pck$"]`: archivos de la versión que van junto al `.exe`). Un solo `.exe` portátil:
+  `"windows": { "tipo": "exe", "archivo": "…\\.exe$" }`.
+- `base` (Android, con `codigo`): lo que el versionCode suma al número de la etiqueta.
+- Sin Releases: `"rama": { "tag": "build-<versionCode>", "manifiesto": "<url del manifiesto.json>", "archivos": [{ "nombre", "url", "tam" }] }`.
 - Sin versión de Windows: `"windows": null`. El icono va en `ui/iconos/<id>.png`.
 
 ## Estructura

@@ -97,7 +97,7 @@ async function estado(juegos) {
   for (const j of juegos) {
     if (!j.windows) continue;
     const v = await leerJson(path.join(dirJuego(j.id), "version.json"));
-    out[j.id] = v ? { instalado: true, version: v.tag, actualizable: j.windows.tipo === "web" || !!j.windows.actualizable } : { instalado: false };
+    out[j.id] = v ? { instalado: true, version: v.tag, actualizable: j.windows.tipo === "web" || j.windows.tipo === "exe" || !!j.windows.actualizable } : { instalado: false };
   }
   return out;
 }
@@ -116,6 +116,7 @@ async function instalar(j, rel) {
   const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "port-launcher-"));
   try {
     if (j.windows.tipo === "web") await instalarWeb(j, rel, ac.signal, progreso, tmp);
+    else if (j.windows.tipo === "exe") await instalarExe(j, rel, ac.signal, progreso);
     else await instalarZip(j, rel, ac.signal, progreso, tmp);
     enviar({ tipo: "fin", id: j.id, ok: true });
   } catch (e) {
@@ -160,7 +161,7 @@ async function instalarWeb(j, rel, signal, progreso, tmp) {
     await fsp.writeFile(path.join(dir, "manifiesto.json"), JSON.stringify(instalado));
   }
   // Al día con la versión publicada: solo lo que cambió
-  await D.sincronizar({ repo: j.repo, raiz: w.raw, dir: files, instalado, nuevo, signal, progreso });
+  await D.sincronizar({ repo: j.repo, raiz: w.raw, dir: files, instalado, nuevo, signal, progreso, assets: rel.assets, tmp });
   await fsp.writeFile(path.join(dir, "manifiesto.json"), JSON.stringify(nuevo));
   await fsp.writeFile(path.join(dir, "version.json"), JSON.stringify({ tag: rel.tag, fecha: rel.fecha }));
 }
@@ -183,17 +184,41 @@ async function instalarZip(j, rel, signal, progreso, tmp) {
   const dentro = await fsp.readdir(nueva);
   if (dentro.length === 1 && (await fsp.stat(path.join(nueva, dentro[0]))).isDirectory()) raizApp = path.join(nueva, dentro[0]);
   if (!fs.existsSync(path.join(raizApp, w.exe))) throw new Error(`el ZIP no trae ${w.exe}`);
+  // Archivos que van junto al .exe pero se publican aparte (el .pck de MagicCraft)
+  for (const patron of w.extras || []) {
+    const a = buscar(rel, patron);
+    if (!a) throw new Error("la versión publicada no trae " + patron);
+    hecho = 0;
+    await D.bajar(a.browser_download_url, path.join(raizApp, a.name), signal, (n) => { hecho += n; progreso(hecho, a.size, "Descargando " + a.name); });
+  }
   await fsp.rm(path.join(dir, "app"), { recursive: true, force: true });
   await fsp.rename(raizApp, path.join(dir, "app"));
   await fsp.rm(nueva, { recursive: true, force: true });
   await fsp.writeFile(path.join(dir, "version.json"), JSON.stringify({ tag: rel.tag, fecha: rel.fecha }));
 }
 
+/** Juego de un solo .exe portátil (D2, Sacred, L2): se baja tal cual a app/juego.exe. */
+async function instalarExe(j, rel, signal, progreso) {
+  const dir = dirJuego(j.id);
+  const exe = buscar(rel, j.windows.archivo);
+  if (!exe) throw new Error("la versión publicada no trae la versión de Windows");
+  let hecho = 0;
+  await D.bajar(exe.browser_download_url, path.join(dir, "app", "juego.exe"), signal, (n) => { hecho += n; progreso(hecho, exe.size, "Descargando"); });
+  await fsp.writeFile(path.join(dir, "version.json"), JSON.stringify({ tag: rel.tag, fecha: rel.fecha }));
+}
+
+/** El .exe de un juego de Windows propio (zip o exe), o null si es web. */
+function exeDe(j) {
+  if (j.windows.tipo === "zip") return path.join(dirJuego(j.id), "app", j.windows.exe);
+  if (j.windows.tipo === "exe") return path.join(dirJuego(j.id), "app", "juego.exe");
+  return null;
+}
+
 // ---------- Abrir / desinstalar ----------
 async function abrir(j) {
   const dir = dirJuego(j.id);
-  if (j.windows.tipo === "zip") {
-    const exe = path.join(dir, "app", j.windows.exe);
+  if (exeDe(j)) {
+    const exe = exeDe(j);
     if (!fs.existsSync(exe)) throw new Error("No está instalado");
     spawn(exe, [], { cwd: path.dirname(exe), detached: true, stdio: "ignore" }).unref();
     return;
@@ -234,7 +259,7 @@ async function desinstalar(j) {
 async function acceso(j) {
   if (process.platform !== "win32") throw new Error("Los accesos directos son solo para Windows");
   const lnk = path.join(app.getPath("desktop"), j.nombre.replace(/[\\/:*?"<>|]/g, "") + ".lnk");
-  const zipExe = j.windows.tipo === "zip" ? path.join(dirJuego(j.id), "app", j.windows.exe) : null;
+  const zipExe = exeDe(j);
   const ok = shell.writeShortcutLink(lnk, "create", {
     target: process.execPath, args: `--juego=${j.id}`, description: j.nombre,
     icon: zipExe && fs.existsSync(zipExe) ? zipExe : process.execPath, iconIndex: 0,

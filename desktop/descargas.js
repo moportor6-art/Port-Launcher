@@ -60,7 +60,7 @@ function dentroDe(base, rel) {
  * Descomprime zip en destino. Solo lo que está bajo prefijo (que se quita); extra: archivos sueltos que también
  * se quieren (rutas completas dentro del zip) → se guardan en destino con su nombre.
  */
-function descomprimir(zipPath, destino, { prefijo = "", extra = {}, signal, onEntrada } = {}) {
+function descomprimir(zipPath, destino, { prefijo = "", extra = {}, soloExtra = false, signal, onEntrada } = {}) {
   const pre = prefijo ? prefijo.replace(/\/+$/, "") + "/" : "";
   return new Promise((ok, mal) => {
     yauzl.open(zipPath, { lazyEntries: true, decodeStrings: true }, (err, zip) => {
@@ -73,7 +73,7 @@ function descomprimir(zipPath, destino, { prefijo = "", extra = {}, signal, onEn
           if (signal && signal.aborted) { zip.close(); return mal(new Cancelado()); }
           let salida = null;
           if (extra[e.fileName]) salida = extra[e.fileName];
-          else if (!pre || e.fileName.startsWith(pre)) {
+          else if (!soloExtra && (!pre || e.fileName.startsWith(pre))) {
             const rel = e.fileName.slice(pre.length);
             if (rel && !rel.endsWith("/")) salida = dentroDe(destino, rel);
           }
@@ -107,10 +107,38 @@ function rawUrl(repo, commit, raiz, rel) {
  * Pone la carpeta del juego igual que el manifiesto nuevo: baja los archivos que faltan o cambiaron (comprobando
  * su huella) y borra los que ya no están. instalado = manifiesto con el que está la carpeta ahora.
  */
-async function sincronizar({ repo, raiz, dir, instalado, nuevo, signal, progreso }) {
+async function sincronizar({ repo, raiz, dir, instalado, nuevo, signal, progreso, assets = [], tmp }) {
   const viejos = (instalado && instalado.files) || {};
   const nuevos = nuevo.files || {};
-  const bajar1 = Object.keys(nuevos).filter((k) => !viejos[k] || viejos[k].s !== nuevos[k].s);
+  // Paquetes (packs del contenido.json): archivos grandes que no van en la APK; se bajan en ZIP de la versión
+  const enPack = {};
+  for (const p of nuevo.packs || []) for (const f of p.files || []) enPack[f] = p;
+  const todos = Object.keys(nuevos).filter((k) => !viejos[k] || viejos[k].s !== nuevos[k].s ||
+    (enPack[k] && !fs.existsSync(dentroDe(dir, k))));
+  const porPack = new Map();
+  for (const k of todos) {
+    const p = enPack[k];
+    const a = p && tmp && assets.find((x) => x.name === p.name);
+    if (!a) continue;
+    if (!porPack.has(p.name)) porPack.set(p.name, { a, ks: [] });
+    porPack.get(p.name).ks.push(k);
+  }
+  const conPack = new Set([...porPack.values()].flatMap((x) => x.ks));
+  for (const [nombre, { a, ks }] of porPack) {
+    if (signal.aborted) throw new Cancelado();
+    const zipPath = path.join(tmp, nombre);
+    let hecho = 0;
+    await bajar(a.browser_download_url, zipPath, signal, (n) => { hecho += n; progreso(hecho, a.size, `Descargando ${nombre}`); });
+    const extra = {};
+    for (const k of ks) extra[k] = dentroDe(dir, k);
+    progreso(0, 0, `Descomprimiendo ${nombre}`);
+    await descomprimir(zipPath, dir, { extra, soloExtra: true, signal });
+    await fsp.rm(zipPath, { force: true });
+    for (const k of ks) {   // lo que no venga bien en el paquete se baja suelto
+      if (!fs.existsSync(extra[k]) || (await sha256(extra[k])) !== nuevos[k].s) conPack.delete(k);
+    }
+  }
+  const bajar1 = todos.filter((k) => !conPack.has(k));
   const borrar = Object.keys(viejos).filter((k) => !nuevos[k]);
   const total = bajar1.reduce((a, k) => a + (nuevos[k].n || 0), 0);
   let hecho = 0, i = 0;
