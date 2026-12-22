@@ -19,8 +19,6 @@ Un solo lugar para instalar y abrir los ports de moportor6, en **Android** y en 
 | Brechas Survivor | ✅ | ✅ |
 | D2 Resurrected Survivor | ✅ | ✅ |
 | Sacred Survivor | ✅ | ✅ |
-| L2 Survivors High Five | ✅ | ✅ |
-| Pokédex Idle | ✅ | — |
 
 ## Cómo funciona
 
@@ -39,7 +37,7 @@ Un solo lugar para instalar y abrir los ports de moportor6, en **Android** y en 
   - Warcraft, Ragnarok y Brechas también son web; si un archivo viene en un `paquete-NN.zip` de la versión, lo saca de ahí.
   - PokéBonk, Pokémon Overlord, MagicCraft y Animon: baja su ZIP de Windows, lo descomprime y abre el `.exe`
     (MagicCraft baja además su `.pck`). PokéBonk, MagicCraft y Animon se actualizan solos; Overlord, desde el launcher.
-  - D2, Sacred y L2: baja su `.exe` portátil y lo abre; se actualiza desde el launcher.
+  - D2 y Sacred: baja su `.exe` portátil y lo abre; se actualiza desde el launcher.
   - Al desinstalar un juego web se borran sus archivos, pero no sus partidas.
 - Nada abre páginas de fuera: ni el launcher ni los juegos.
 - **Actualizaciones de los juegos:** cada tarjeta dice qué versión tienes y cuál es la nueva; «Novedades» enseña las

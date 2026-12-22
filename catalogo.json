@@ -343,33 +343,6 @@
         "tipo": "exe",
         "archivo": "-win\\.exe$"
       }
-    },
-    {
-      "id": "l2survivors",
-      "nombre": "L2 Survivors High Five",
-      "desc": "Survivor de Lineage II (High Five).",
-      "repo": "moportor6-art/Lineage2-Survivors-High5",
-      "android": {
-        "paquete": "com.moportor6.l2survivors",
-        "apk": "\\.apk$",
-        "version": "nombre"
-      },
-      "windows": {
-        "tipo": "exe",
-        "archivo": "\\.exe$"
-      }
-    },
-    {
-      "id": "pokedex",
-      "nombre": "Pokédex Idle",
-      "desc": "Port offline de Pokédex Idle, sin cripto.",
-      "repo": "moportor6-art/Pok-dex-Port-NoCtypto-Mod",
-      "android": {
-        "paquete": "com.pokedexidle.offline",
-        "apk": "\\.apk$",
-        "version": "codigo"
-      },
-      "windows": null
     }
   ]
 }
