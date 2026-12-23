@@ -343,6 +343,29 @@
         "tipo": "exe",
         "archivo": "-win\\.exe$"
       }
+    },
+    {
+      "id": "pathogenic",
+      "nombre": "Pathogenic Survivor",
+      "desc": "Pathogenic en modo Clásico (el juego original) y, pronto, Supervivencia. Necesita tu copia del juego (pathogenic.pck).",
+      "repo": "moportor6-art/Pathogenic-Survivor",
+      "rama": {
+        "tag": "build-4",
+        "manifiesto": "https://raw.githubusercontent.com/moportor6-art/Pathogenic-Survivor/builds/manifest.json",
+        "archivos": [
+          {
+            "nombre": "PathogenicSurvivor.apk",
+            "url": "https://raw.githubusercontent.com/moportor6-art/Pathogenic-Survivor/builds/android/PathogenicSurvivor.apk",
+            "tam": 74556749
+          }
+        ]
+      },
+      "android": {
+        "paquete": "com.moportor6.pathogenicsurvivor",
+        "apk": "\\.apk$",
+        "version": "codigo"
+      },
+      "windows": null
     }
   ]
 }

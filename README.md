@@ -18,6 +18,7 @@ Un solo lugar para instalar y abrir los ports de moportor6, en **Android** y en 
 | Ragnarok Survivor | ✅ | ✅ |
 | Brechas Survivor | ✅ | ✅ |
 | D2 Resurrected Survivor | ✅ | ✅ |
+| Pathogenic Survivor | ✅ | — |
 | Sacred Survivor | ✅ | ✅ |
 
 ## Cómo funciona
