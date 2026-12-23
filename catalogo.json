@@ -350,13 +350,13 @@
       "desc": "Pathogenic en modo Clásico (el juego original) y, pronto, Supervivencia. Necesita tu copia del juego (pathogenic.pck).",
       "repo": "moportor6-art/Pathogenic-Survivor",
       "rama": {
-        "tag": "build-8",
+        "tag": "build-10",
         "manifiesto": "https://raw.githubusercontent.com/moportor6-art/Pathogenic-Survivor/builds/manifest.json",
         "archivos": [
           {
             "nombre": "PathogenicSurvivor.apk",
             "url": "https://raw.githubusercontent.com/moportor6-art/Pathogenic-Survivor/builds/android/PathogenicSurvivor.apk",
-            "tam": 74554961
+            "tam": 74557383
           }
         ]
       },
