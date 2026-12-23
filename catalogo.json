@@ -350,7 +350,7 @@
       "desc": "Pathogenic en modo Clásico (el juego original) y, pronto, Supervivencia. Necesita tu copia del juego (pathogenic.pck).",
       "repo": "moportor6-art/Pathogenic-Survivor",
       "rama": {
-        "tag": "build-4",
+        "tag": "build-7",
         "manifiesto": "https://raw.githubusercontent.com/moportor6-art/Pathogenic-Survivor/builds/manifest.json",
         "archivos": [
           {
