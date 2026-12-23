@@ -347,7 +347,7 @@
     {
       "id": "pathogenic",
       "nombre": "Pathogenic Survivor",
-      "desc": "Pathogenic en modo Clásico (el juego original) y, pronto, Supervivencia. Necesita tu copia del juego (pathogenic.pck).",
+      "desc": "Pathogenic en modo Clásico (el juego original) y modo Supervivencia. Necesita tu copia del juego (pathogenic.pck).",
       "repo": "moportor6-art/Pathogenic-Survivor",
       "rama": {
         "tag": "build-12",
